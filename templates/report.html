@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ texts['title'] }} - {{ data.name }}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #f8fafc;
+        }
+
+        .mp-red {
+            background-color: #E9404B;
+        }
+
+        .mp-orange {
+            background-color: #FCA311;
+        }
+
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+
+            body {
+                background-color: white;
+            }
+
+            .shadow,
+            .shadow-md,
+            .shadow-lg {
+                box-shadow: none !important;
+            }
+        }
+    </style>
+    <script>
+        function downloadPDF() {
+            window.print();
+        }
+        function submitLanguage(lang) {
+            document.getElementById('langInput').value = lang;
+            document.getElementById('langForm').submit();
+        }
+    </script>
+</head>
+
+<body class="text-gray-800">
+
+    <!-- Hidden Form for Language Switching (Persist Data) -->
+    <form id="langForm" action="/report" method="POST" style="display:none;">
+        <input type="hidden" name="name" value="{{ data.name }}">
+        <!-- Use 'get' to safely access dict in case keys missing, though app.py ensures them -->
+        <input type="hidden" name="email" value="{{ form_data.get('email', 'test@example.com') }}">
+        <input type="hidden" name="city" value="{{ data.location.split('(')[0].strip() }}">
+        <input type="hidden" name="lang" id="langInput" value="{{ lang }}">
+
+        <input type="hidden" name="day" value="{{ form_data.get('day', '01') }}">
+        <input type="hidden" name="month" value="{{ form_data.get('month', '01') }}">
+        <input type="hidden" name="year" value="{{ form_data.get('year', '2000') }}">
+        <input type="hidden" name="hour" value="{{ form_data.get('hour', '12') }}">
+        <input type="hidden" name="minute" value="{{ form_data.get('minute', '00') }}">
+        <input type="hidden" name="ampm" value="{{ form_data.get('ampm', 'AM') }}">
+    </form>
+
+    <!-- Header -->
+    <header class="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center bg-white shadow-sm border-b no-print">
+        <div class="flex items-center">
+            <a href="/?lang={{ lang }}" class="text-3xl mr-2">🪔</a>
+            <span class="text-2xl font-bold text-red-600">{{ texts['title'] }}</span>
+        </div>
+        <div class="flex items-center gap-4">
+            <!-- Language Toggle -->
+            <div class="flex border border-gray-300 rounded overflow-hidden text-xs font-medium">
+                <button type="button" onclick="submitLanguage('en')"
+                    class="px-3 py-1.5 {{ 'bg-red-600 text-white' if lang == 'en' else 'bg-gray-50 text-gray-600 hover:bg-gray-100' }}">English</button>
+                <button type="button" onclick="submitLanguage('hi')"
+                    class="px-3 py-1.5 {{ 'bg-red-600 text-white' if lang == 'hi' else 'bg-gray-50 text-gray-600 hover:bg-gray-100' }}">हिंदी</button>
+            </div>
+            <a href="/?lang={{ lang }}" class="text-sm font-medium text-gray-600 hover:text-red-500">
+                <i class="fas fa-arrow-left"></i> {{ texts['clear'] }}
+            </a>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 py-8">
+
+        <!-- User Info Header -->
+        <div
+            class="bg-white rounded-lg shadow p-6 mb-8 flex flex-col md:flex-row justify-between items-center border-l-4 border-red-500">
+            <div>
+                <h1 class="text-2xl font-bold text-gray-800 mb-1">{{ texts['report_title'] }}</h1>
+                <p class="text-gray-600 text-sm">
+                    <span class="font-bold">{{ data.name }}</span> | {{ data.location }}
+                </p>
+                {% if data.is_mangal_dosha %}
+                <div
+                    class="mt-2 inline-block bg-red-100 text-red-800 text-xs px-2 py-1 rounded border border-red-200 font-bold">
+                    ⚠️ Mangal Dosha Detected
+                </div>
+                {% endif %}
+            </div>
+            <div class="mt-4 md:mt-0 flex gap-2 no-print">
+                <button onclick="downloadPDF()"
+                    class="bg-red-600 text-white px-4 py-2 rounded text-sm font-bold shadow hover:bg-red-700 transition flex items-center gap-2">
+                    <i class="fas fa-download"></i> Download PDF
+                </button>
+            </div>
+        </div>
+
+        <div class="grid lg:grid-cols-3 gap-8">
+
+            <!-- Left: Navigation (Mock) -->
+            <div class="hidden lg:block no-print">
+                <div class="bg-white rounded-lg shadow overflow-hidden sticky top-4">
+                    <div class="bg-gray-50 px-4 py-3 border-b font-bold text-gray-700 text-sm">{{ texts['report_title']
+                        }}</div>
+                    <ul class="text-sm">
+                        <li class="border-b last:border-b-0"><a href="#"
+                                class="block px-4 py-2 text-red-600 bg-red-50 font-medium border-l-4 border-red-600">{{
+                                texts['planetary_pos'] }}</a></li>
+                        <li class="border-b last:border-b-0"><a href="#"
+                                class="block px-4 py-2 text-gray-600 hover:bg-gray-50">{{ texts['lagna_chart'] }}</a>
+                        </li>
+                        <li class="border-b last:border-b-0"><a href="#"
+                                class="block px-4 py-2 text-gray-600 hover:bg-gray-50">{{ texts['navamsa_chart'] }}</a>
+                        </li>
+                        <li class="border-b last:border-b-0"><a href="#"
+                                class="block px-4 py-2 text-gray-600 hover:bg-gray-50">{{ texts['dasha_head'] }}</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Right: Content -->
+            <div class="lg:col-span-2 space-y-8">
+
+                <!-- Charts Row (SVG) -->
+                <div class="grid md:grid-cols-2 gap-6">
+                    <!-- Lagna Chart -->
+                    <div>
+                        <h3
+                            class="text-center font-bold text-red-600 mb-2 text-sm uppercase border-b-2 border-red-200 inline-block pb-1">
+                            {{ texts['lagna_chart'] }}</h3>
+                        <div class="bg-[#FFF8E7] border-4 border-[#FCA311] relative aspect-square shadow-sm">
+                            <svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+                                <!-- North Indian Chart Lines -->
+                                <rect x="0" y="0" width="400" height="400" fill="none" stroke="#E9404B"
+                                    stroke-width="2" />
+                                <line x1="0" y1="0" x2="400" y2="400" stroke="#E9404B" stroke-width="2" />
+                                <line x1="400" y1="0" x2="0" y2="400" stroke="#E9404B" stroke-width="2" />
+                                <line x1="200" y1="0" x2="0" y2="200" stroke="#E9404B" stroke-width="2" />
+                                <line x1="200" y1="0" x2="400" y2="200" stroke="#E9404B" stroke-width="2" />
+                                <line x1="0" y1="200" x2="200" y2="400" stroke="#E9404B" stroke-width="2" />
+                                <line x1="400" y1="200" x2="200" y2="400" stroke="#E9404B" stroke-width="2" />
+
+                                <!-- Signs (Small Numbers) -->
+                                <!-- 1 (Top Center) --> <text x="200" y="80" text-anchor="middle" font-size="12"
+                                    fill="#777">{{ data.house_data[1].sign }}</text>
+                                <!-- 2 (Top Left) --> <text x="100" y="30" text-anchor="middle" font-size="12"
+                                    fill="#777">{{ data.house_data[2].sign }}</text>
+                                <!-- 3 (Left Top) --> <text x="30" y="100" text-anchor="middle" font-size="12"
+                                    fill="#777">{{ data.house_data[3].sign }}</text>
+                                <!-- 4 (Left Center) --> <text x="80" y="200" text-anchor="middle" font-size="12"
+                                    fill="#777">{{ data.house_data[4].sign }}</text>
+                                <!-- 5 (Left Bottom) --> <text x="30" y="300" text-anchor="middle" font-size="12"
+                                    fill="#777">{{ data.house_data[5].sign }}</text>
+                                <!-- 6 (Bottom Left) --> <text x="100" y="370" text-anchor="middle" font-size="12"
+                                    fill="#777">{{ data.house_data[6].sign }}</text>
+                                <!-- 7 (Bottom Center) --> <text x="200" y="320" text-anchor="middle" font-size="12"
+                                    fill="#777">{{ data.house_data[7].sign }}</text>
+                                <!-- 8 (Bottom Right) --> <text x="300" y="370" text-anchor="middle" font-size="12"
+                                    fill="#777">{{ data.house_data[8].sign }}</text>
+                                <!-- 9 (Right Bottom) --> <text x="370" y="300" text-anchor="middle" font-size="12"
+                                    fill="#777">{{ data.house_data[9].sign }}</text>
+                                <!-- 10 (Right Center) --> <text x="320" y="200" text-anchor="middle" font-size="12"
+                                    fill="#777">{{ data.house_data[10].sign }}</text>
+                                <!-- 11 (Right Top) --> <text x="370" y="100" text-anchor="middle" font-size="12"
+                                    fill="#777">{{ data.house_data[11].sign }}</text>
+                                <!-- 12 (Top Right) --> <text x="300" y="30" text-anchor="middle" font-size="12"
+                                    fill="#777">{{ data.house_data[12].sign }}</text>
+
+                                <!-- Planets (Bold Red) - Adjusted positions for clarity -->
+                                <!-- 1 --> <text x="200" y="120" text-anchor="middle" font-size="11" font-weight="bold"
+                                    fill="#b91c1c">{{ ' '.join(data.house_data[1].planets) }}</text>
+                                <!-- 2 --> <text x="100" y="70" text-anchor="middle" font-size="11" font-weight="bold"
+                                    fill="#b91c1c">{{ ' '.join(data.house_data[2].planets) }}</text>
+                                <!-- 3 --> <text x="60" y="120" text-anchor="middle" font-size="11" font-weight="bold"
+                                    fill="#b91c1c">{{ ' '.join(data.house_data[3].planets) }}</text>
+                                <!-- 4 --> <text x="120" y="200" text-anchor="middle" font-size="11" font-weight="bold"
+                                    fill="#b91c1c">{{ ' '.join(data.house_data[4].planets) }}</text>
+                                <!-- 5 --> <text x="60" y="280" text-anchor="middle" font-size="11" font-weight="bold"
+                                    fill="#b91c1c">{{ ' '.join(data.house_data[5].planets) }}</text>
+                                <!-- 6 --> <text x="100" y="330" text-anchor="middle" font-size="11" font-weight="bold"
+                                    fill="#b91c1c">{{ ' '.join(data.house_data[6].planets) }}</text>
+                                <!-- 7 --> <text x="200" y="280" text-anchor="middle" font-size="11" font-weight="bold"
+                                    fill="#b91c1c">{{ ' '.join(data.house_data[7].planets) }}</text>
+                                <!-- 8 --> <text x="300" y="330" text-anchor="middle" font-size="11" font-weight="bold"
+                                    fill="#b91c1c">{{ ' '.join(data.house_data[8].planets) }}</text>
+                                <!-- 9 --> <text x="340" y="280" text-anchor="middle" font-size="11" font-weight="bold"
+                                    fill="#b91c1c">{{ ' '.join(data.house_data[9].planets) }}</text>
+                                <!-- 10 --> <text x="280" y="200" text-anchor="middle" font-size="11" font-weight="bold"
+                                    fill="#b91c1c">{{ ' '.join(data.house_data[10].planets) }}</text>
+                                <!-- 11 --> <text x="340" y="120" text-anchor="middle" font-size="11" font-weight="bold"
+                                    fill="#b91c1c">{{ ' '.join(data.house_data[11].planets) }}</text>
+                                <!-- 12 --> <text x="300" y="70" text-anchor="middle" font-size="11" font-weight="bold"
+                                    fill="#b91c1c">{{ ' '.join(data.house_data[12].planets) }}</text>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Navamsa Chart -->
+                    <div>
+                        <h3
+                            class="text-center font-bold text-red-600 mb-2 text-sm uppercase border-b-2 border-red-200 inline-block pb-1">
+                            {{ texts['navamsa_chart'] }}</h3>
+                        <div class="bg-[#FFF8E7] border-4 border-[#FCA311] relative aspect-square shadow-sm">
+                            <svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+                                <rect x="0" y="0" width="400" height="400" fill="none" stroke="#E9404B"
+                                    stroke-width="2" />
+                                <line x1="0" y1="0" x2="400" y2="400" stroke="#E9404B" stroke-width="2" />
+                                <line x1="400" y1="0" x2="0" y2="400" stroke="#E9404B" stroke-width="2" />
+                                <line x1="200" y1="0" x2="0" y2="200" stroke="#E9404B" stroke-width="2" />
+                                <line x1="200" y1="0" x2="400" y2="200" stroke="#E9404B" stroke-width="2" />
+                                <line x1="0" y1="200" x2="200" y2="400" stroke="#E9404B" stroke-width="2" />
+                                <line x1="400" y1="200" x2="200" y2="400" stroke="#E9404B" stroke-width="2" />
+
+                                <!-- Signs -->
+                                <text x="200" y="80" text-anchor="middle" font-size="12" fill="#777">{{
+                                    data.d9_house_data[1].sign }}</text>
+                                <text x="100" y="30" text-anchor="middle" font-size="12" fill="#777">{{
+                                    data.d9_house_data[2].sign }}</text>
+                                <text x="30" y="100" text-anchor="middle" font-size="12" fill="#777">{{
+                                    data.d9_house_data[3].sign }}</text>
+                                <text x="80" y="200" text-anchor="middle" font-size="12" fill="#777">{{
+                                    data.d9_house_data[4].sign }}</text>
+                                <text x="30" y="300" text-anchor="middle" font-size="12" fill="#777">{{
+                                    data.d9_house_data[5].sign }}</text>
+                                <text x="100" y="370" text-anchor="middle" font-size="12" fill="#777">{{
+                                    data.d9_house_data[6].sign }}</text>
+                                <text x="200" y="320" text-anchor="middle" font-size="12" fill="#777">{{
+                                    data.d9_house_data[7].sign }}</text>
+                                <text x="300" y="370" text-anchor="middle" font-size="12" fill="#777">{{
+                                    data.d9_house_data[8].sign }}</text>
+                                <text x="370" y="300" text-anchor="middle" font-size="12" fill="#777">{{
+                                    data.d9_house_data[9].sign }}</text>
+                                <text x="320" y="200" text-anchor="middle" font-size="12" fill="#777">{{
+                                    data.d9_house_data[10].sign }}</text>
+                                <text x="370" y="100" text-anchor="middle" font-size="12" fill="#777">{{
+                                    data.d9_house_data[11].sign }}</text>
+                                <text x="300" y="30" text-anchor="middle" font-size="12" fill="#777">{{
+                                    data.d9_house_data[12].sign }}</text>
+
+                                <!-- Planets -->
+                                <text x="200" y="120" text-anchor="middle" font-size="11" font-weight="bold"
+                                    fill="#b91c1c">{{ ' '.join(data.d9_house_data[1].planets) }}</text>
+                                <text x="100" y="70" text-anchor="middle" font-size="11" font-weight="bold"
+                                    fill="#b91c1c">{{ ' '.join(data.d9_house_data[2].planets) }}</text>
+                                <text x="60" y="120" text-anchor="middle" font-size="11" font-weight="bold"
+                                    fill="#b91c1c">{{ ' '.join(data.d9_house_data[3].planets) }}</text>
+                                <text x="120" y="200" text-anchor="middle" font-size="11" font-weight="bold"
+                                    fill="#b91c1c">{{ ' '.join(data.d9_house_data[4].planets) }}</text>
+                                <text x="60" y="280" text-anchor="middle" font-size="11" font-weight="bold"
+                                    fill="#b91c1c">{{ ' '.join(data.d9_house_data[5].planets) }}</text>
+                                <text x="100" y="330" text-anchor="middle" font-size="11" font-weight="bold"
+                                    fill="#b91c1c">{{ ' '.join(data.d9_house_data[6].planets) }}</text>
+                                <text x="200" y="280" text-anchor="middle" font-size="11" font-weight="bold"
+                                    fill="#b91c1c">{{ ' '.join(data.d9_house_data[7].planets) }}</text>
+                                <text x="300" y="330" text-anchor="middle" font-size="11" font-weight="bold"
+                                    fill="#b91c1c">{{ ' '.join(data.d9_house_data[8].planets) }}</text>
+                                <text x="340" y="280" text-anchor="middle" font-size="11" font-weight="bold"
+                                    fill="#b91c1c">{{ ' '.join(data.d9_house_data[9].planets) }}</text>
+                                <text x="280" y="200" text-anchor="middle" font-size="11" font-weight="bold"
+                                    fill="#b91c1c">{{ ' '.join(data.d9_house_data[10].planets) }}</text>
+                                <text x="340" y="120" text-anchor="middle" font-size="11" font-weight="bold"
+                                    fill="#b91c1c">{{ ' '.join(data.d9_house_data[11].planets) }}</text>
+                                <text x="300" y="70" text-anchor="middle" font-size="11" font-weight="bold"
+                                    fill="#b91c1c">{{ ' '.join(data.d9_house_data[12].planets) }}</text>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tables -->
+                <div>
+                    <h3 class="font-bold text-gray-700 mb-3 border-l-4 border-orange-500 pl-2">{{ texts['planetary_pos']
+                        }}</h3>
+                    <div class="overflow-x-auto border rounded-lg shadow-sm">
+                        <table class="w-full text-sm text-center">
+                            <thead class="bg-red-50 text-red-700 font-bold border-b">
+                                <tr>
+                                    <th class="py-2">{{ texts['planet'] }}</th>
+                                    <th>{{ texts['sign'] }}</th>
+                                    <th>{{ texts['degree'] }}</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y">
+                                {% for planet in data.planet_data %}
+                                <tr class="hover:bg-gray-50">
+                                    <td class="py-2 text-gray-700 font-medium">{{ planet.name }}</td>
+                                    <td class="text-gray-600">{{ planet.sign }}</td>
+                                    <td class="text-gray-500 text-xs">{{ planet.degree }}°</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Dasha Table -->
+                <div class="mt-8 break-before-page">
+                    <h3 class="font-bold text-gray-700 mb-3 border-l-4 border-orange-500 pl-2">{{ texts['dasha_head'] }}
+                    </h3>
+                    <div class="overflow-x-auto border rounded-lg shadow-sm">
+                        <table class="w-full text-sm text-center">
+                            <thead class="bg-red-50 text-red-700 font-bold border-b">
+                                <tr>
+                                    <th class="py-2">{{ texts['planet'] }}</th>
+                                    <th>{{ texts['start'] }}</th>
+                                    <th>{{ texts['end'] }}</th>
+                                    <th>Duration</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y font-mono text-xs">
+                                {% for dasha in data.dasha_list %}
+                                <tr class="hover:bg-gray-50">
+                                    <td class="py-2 font-bold text-gray-700">{{ dasha.lord }}</td>
+                                    <td>{{ dasha.start }}</td>
+                                    <td>{{ dasha.end }}</td>
+                                    <td class="text-gray-500">{{ dasha.duration }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Dosha Analysis Section -->
+                <div class="mt-8 break-before-page">
+                    <h3 class="font-bold text-gray-700 mb-3 border-l-4 border-orange-500 pl-2">{{ texts['dosha_report']
+                        }}</h3>
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <!-- Mangal Dosh Card -->
+                        <div
+                            class="border rounded-lg p-4 shadow-sm {{ 'bg-red-50 border-red-200' if data.mangal_info.present else 'bg-green-50 border-green-200' }}">
+                            <div class="flex justify-between items-start mb-2">
+                                <h4 class="font-bold text-gray-800">{{ texts['mangal_dosh'] }}</h4>
+                                <span
+                                    class="px-2 py-0.5 rounded textxs font-bold uppercase {{ 'bg-red-200 text-red-800' if data.mangal_info.present else 'bg-green-200 text-green-800' }}">
+                                    {{ texts['present'] if data.mangal_info.present else texts['absent'] }}
+                                </span>
+                            </div>
+                            <p class="text-xs text-gray-600">
+                                {{ texts['status'] }}:
+                                <span class="font-bold">{{ texts['present'] if data.mangal_info.present else
+                                    texts['absent'] }}</span>
+                            </p>
+                            {% if data.mangal_info.present %}
+                            <p class="text-xs text-red-600 mt-1 font-medium">{{ texts['reason'] }}: {{
+                                data.mangal_info.reason }}</p>
+                            {% endif %}
+                        </div>
+
+                        <!-- Kaal Sarp Dosh Card -->
+                        <div
+                            class="border rounded-lg p-4 shadow-sm {{ 'bg-red-50 border-red-200' if data.kaal_sarp_info.present else 'bg-green-50 border-green-200' }}">
+                            <div class="flex justify-between items-start mb-2">
+                                <h4 class="font-bold text-gray-800">{{ texts['kaal_sarp'] }}</h4>
+                                <span
+                                    class="px-2 py-0.5 rounded textxs font-bold uppercase {{ 'bg-red-200 text-red-800' if data.kaal_sarp_info.present else 'bg-green-200 text-green-800' }}">
+                                    {{ texts['present'] if data.kaal_sarp_info.present else texts['absent'] }}
+                                </span>
+                            </div>
+                            <p class="text-xs text-gray-600">
+                                {{ texts['status'] }}:
+                                <span class="font-bold">{{ texts['present'] if data.kaal_sarp_info.present else
+                                    texts['absent'] }}</span>
+                            </p>
+                            {% if data.kaal_sarp_info.present %}
+                            <p class="text-xs text-red-600 mt-1 font-medium">{{ texts['type'] }}: {{
+                                data.kaal_sarp_info.type }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <footer class="bg-gray-800 text-white py-4 mt-8 text-center text-xs no-print">
+        &copy; {{ texts['footer_copy'] }}
+    </footer>
+
+    <!-- AI Astrologer Widget -->
+    <div id="astro-chat-widget" class="fixed bottom-6 right-6 z-50 flex flex-col items-end no-print">
+
+        <!-- Chat Window (Hidden by default) -->
+        <div id="chat-window"
+            class="hidden bg-white w-80 h-96 rounded-lg shadow-2xl border border-gray-200 flex flex-col mb-4 overflow-hidden transition-all duration-300 transform origin-bottom-right scale-95 opacity-0">
+            <!-- Header -->
+            <div class="bg-red-600 text-white p-3 flex justify-between items-center">
+                <div class="flex items-center gap-2">
+                    <div
+                        class="w-8 h-8 rounded-full bg-white text-red-600 flex items-center justify-center font-bold text-xs">
+                        AI</div>
+                    <div>
+                        <h3 class="font-bold text-sm">Vedic Astrologer</h3>
+                        <p class="text-[10px] text-red-100">Online</p>
+                    </div>
+                </div>
+                <button onclick="toggleChat()" class="text-white hover:text-red-200"><i
+                        class="fas fa-times"></i></button>
+            </div>
+
+            <!-- Messages Area -->
+            <div id="chat-messages" class="flex-1 p-3 overflow-y-auto bg-gray-50 space-y-3 text-sm">
+                <!-- Welcome Message -->
+                <div class="flex justify-start">
+                    <div class="bg-white border text-gray-700 p-2 rounded-lg rounded-tl-none shadow-sm max-w-[85%]">
+                        Namaste <b>{{ data.name }}</b>. 🙏<br>I have analyzed your Kundli. Ask me anything about your
+                        Career, Marriage, or Health.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Input Area -->
+            <div class="p-3 bg-white border-t flex gap-2">
+                <input type="text" id="chat-input" placeholder="Ask a question..."
+                    class="flex-1 border rounded px-3 py-2 text-sm focus:outline-none focus:border-red-500"
+                    onkeypress="handleEnter(event)">
+                <button onclick="sendMessage()"
+                    class="bg-red-600 text-white w-10 h-10 rounded flex items-center justify-center hover:bg-red-700 transition"><i
+                        class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+
+        <!-- Toggle Button -->
+        <button onclick="toggleChat()"
+            class="bg-red-600 hover:bg-red-700 text-white w-14 h-14 rounded-full shadow-lg flex items-center justify-center text-2xl transition hover:scale-110">
+            <i class="fas fa-comment-dots"></i>
+        </button>
+    </div>
+
+    <!-- Pass Context to JS -->
+    <script>
+        const chartContext = "{{ data.chat_context }}";
+
+        function toggleChat() {
+            const win = document.getElementById('chat-window');
+            if (win.classList.contains('hidden')) {
+                win.classList.remove('hidden');
+                setTimeout(() => {
+                    win.classList.remove('scale-95', 'opacity-0');
+                    win.classList.add('scale-100', 'opacity-100');
+                }, 10);
+            } else {
+                win.classList.remove('scale-100', 'opacity-100');
+                win.classList.add('scale-95', 'opacity-0');
+                setTimeout(() => {
+                    win.classList.add('hidden');
+                }, 300);
+            }
+        }
+
+        function handleEnter(e) {
+            if (e.key === 'Enter') sendMessage();
+        }
+
+        function appendMessage(text, isUser) {
+            const container = document.getElementById('chat-messages');
+            const row = document.createElement('div');
+            row.className = isUser ? 'flex justify-end' : 'flex justify-start';
+
+            const bubble = document.createElement('div');
+            bubble.className = isUser
+                ? 'bg-red-600 text-white p-2 rounded-lg rounded-tr-none shadow-sm max-w-[85%]'
+                : 'bg-white border text-gray-700 p-2 rounded-lg rounded-tl-none shadow-sm max-w-[85%]';
+            bubble.innerHTML = text;
+
+            row.appendChild(bubble);
+            container.appendChild(row);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('chat-input');
+            const msg = input.value.trim();
+            if (!msg) return;
+
+            // User UI
+            appendMessage(msg, true);
+            input.value = '';
+
+            // Loading UI
+            const loadingId = 'loading-' + Date.now();
+            const container = document.getElementById('chat-messages');
+            const row = document.createElement('div');
+            row.className = 'flex justify-start';
+            row.innerHTML = `<div id="${loadingId}" class="bg-white border text-gray-500 p-2 rounded-lg rounded-tl-none shadow-sm text-xs italic">Consulting the stars...</div>`;
+            container.appendChild(row);
+            container.scrollTop = container.scrollHeight;
+
+            try {
+                const res = await fetch('/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: msg, context: chartContext })
+                });
+                const data = await res.json();
+
+                // Remove loading
+                document.getElementById(loadingId).parentElement.remove();
+
+                if (data.error) {
+                    appendMessage("Apologies, the stars are cloudy right now.", false);
+                } else {
+                    appendMessage(data.response, false);
+                }
+            } catch (err) {
+                document.getElementById(loadingId).parentElement.remove();
+                appendMessage("Connection error.", false);
+            }
+        }
+    </script>
+
+</body>
+
+</html>

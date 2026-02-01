@@ -1,0 +1,6 @@
+Flask
+gunicorn
+flatlib
+geopy
+pyswisseph
+google-generativeai

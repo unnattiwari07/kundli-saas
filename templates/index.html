@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ texts['title'] }} | Free Online Kundali</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+        integrity="sha512-9usAa10IRO0HhonpyAIVpjrylPvoDwiPUiKdWk5t3PyolY1cOd4DSE0Ga+ri4AuTroPR5aQvXU9xC6qOPnzFeg=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #ffffff;
+        }
+
+        .mp-red {
+            background-color: #E9404B;
+        }
+
+        .mp-orange {
+            background-color: #FCA311;
+            background: linear-gradient(90deg, #FF9900 0%, #FFB700 100%);
+        }
+
+        .mp-btn-red {
+            background-color: #8B0000;
+            color: white;
+        }
+
+        .mp-btn-clear {
+            background-color: white;
+            border: 1px solid #ccc;
+            color: #333;
+        }
+
+        select {
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+        }
+    </style>
+</head>
+
+<body class="text-gray-800">
+
+    <!-- Top Header -->
+    <header class="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center bg-white shadow-sm">
+        <div class="flex items-center gap-2">
+            <div class="flex items-center">
+                <span class="text-3xl">🪔</span>
+                <span class="text-2xl font-bold text-red-600 ml-1">{{ texts['title'] }}</span>
+                <span class="text-xs text-gray-400 self-end mb-1 ml-1">{{ texts['subtitle'] }}</span>
+            </div>
+        </div>
+        <div class="flex gap-3 items-center">
+            <!-- Language Toggle -->
+            <div class="flex border border-gray-300 rounded overflow-hidden text-xs font-medium mr-2">
+                <a href="/?lang=en"
+                    class="px-2 py-1 {{ 'bg-red-600 text-white' if lang == 'en' else 'bg-gray-50 text-gray-600 hover:bg-gray-100' }}">English</a>
+                <a href="/?lang=hi"
+                    class="px-2 py-1 {{ 'bg-red-600 text-white' if lang == 'hi' else 'bg-gray-50 text-gray-600 hover:bg-gray-100' }}">हिंदी</a>
+            </div>
+
+            <button
+                class="hidden md:flex bg-yellow-400 hover:bg-yellow-500 text-black px-4 py-2 rounded-full font-medium text-xs md:text-sm items-center gap-1 shadow-sm transition-transform hover:scale-105">
+                📞 {{ texts['talk_astro'] }}
+            </button>
+            <button
+                class="hidden md:flex bg-yellow-400 hover:bg-yellow-500 text-black px-4 py-2 rounded-full font-medium text-xs md:text-sm items-center gap-1 shadow-sm transition-transform hover:scale-105">
+                💬 {{ texts['chat_astro'] }}
+            </button>
+        </div>
+    </header>
+
+    <!-- Navbar -->
+    <nav class="mp-red text-white py-2 shadow-md">
+        <div
+            class="max-w-7xl mx-auto px-4 overflow-x-auto whitespace-nowrap text-sm font-medium flex items-center gap-6">
+            <a href="/?lang={{ lang }}" class="hover:text-yellow-200 transition"><i class="fas fa-home"></i> {{
+                texts['nav_home'] }}</a>
+            <a href="#" class="hover:text-yellow-200 transition">{{ texts['nav_astro'] }}</a>
+            <a href="#" class="hover:text-yellow-200 transition">{{ texts['nav_panchang'] }}</a>
+            <a href="#" class="hover:text-yellow-200 transition">{{ texts['nav_muhurat'] }}</a>
+            <a href="#" class="hover:text-yellow-200 transition">{{ texts['nav_match'] }}</a>
+            <a href="#" class="hover:text-yellow-200 transition">{{ texts['nav_shop'] }}</a>
+            <a href="#" class="hover:text-yellow-200 transition">{{ texts['nav_feed'] }}</a>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 py-8">
+
+        <!-- Title -->
+        <div class="text-center mb-8">
+            <h1 class="text-2xl md:text-3xl font-bold text-gray-800 uppercase mb-2">{{ texts['home_title'] }}</h1>
+            <p class="text-gray-600 text-sm max-w-5xl mx-auto leading-relaxed">
+                {{ texts['home_desc'] }}
+            </p>
+        </div>
+
+        <div class="grid lg:grid-cols-3 gap-8 items-start">
+
+            <!-- LEFT: Input Form -->
+            <div class="lg:col-span-2">
+                <div class="border border-gray-200 rounded-xl overflow-hidden shadow-lg bg-white">
+                    <div class="mp-orange px-6 py-3 flex justify-between items-center">
+                        <h2 class="text-white text-lg font-bold">
+                            {{ texts['form_header'] }}
+                        </h2>
+                        <span
+                            class="text-[10px] font-medium opacity-90 bg-white/20 text-white px-2 py-1 rounded-full uppercase tracking-wider">Instant
+                            Report</span>
+                    </div>
+
+                    <div class="p-6 bg-gray-50/50">
+                        <p class="text-xs text-gray-500 font-medium mb-4 uppercase tracking-wide">All fields are
+                            mandatory</p>
+
+                        <form action="/report" method="POST" class="space-y-4">
+                            <!-- Hidden Lang -->
+                            <input type="hidden" name="lang" value="{{ lang }}">
+
+                            <!-- Name -->
+                            <div class="grid md:grid-cols-1 gap-4">
+                                <div>
+                                    <label class="block text-xs font-bold text-gray-600 mb-1 uppercase">{{ texts['name']
+                                        }}</label>
+                                    <input type="text" name="name" required placeholder="Unnat Tiwari"
+                                        value="Unnat Tiwari"
+                                        class="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:border-red-500 focus:ring-1 focus:ring-red-500 outline-none bg-white transition-all shadow-sm">
+                                </div>
+                            </div>
+
+                            <!-- Email -->
+                            <div>
+                                <label class="block text-xs font-bold text-gray-600 mb-1 uppercase">{{ texts['email']
+                                    }}</label>
+                                <input type="email" name="email" required value="test@example.com"
+                                    class="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:border-red-500 focus:ring-1 focus:ring-red-500 outline-none bg-white transition-all shadow-sm">
+                            </div>
+
+                            <!-- Date & Time Row -->
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <!-- Date Split -->
+                                <div>
+                                    <label class="block text-xs font-bold text-gray-600 mb-1 uppercase">{{ texts['date']
+                                        }}</label>
+                                    <div class="grid grid-cols-3 gap-2">
+                                        <div class="relative">
+                                            <select name="day" required
+                                                class="w-full border border-gray-300 rounded px-1 py-2 text-sm focus:border-red-500 focus:ring-1 focus:ring-red-500 outline-none bg-white">
+                                                <option value="" disabled>Day</option>
+                                                <option value="24" selected>24</option>
+                                                {% for i in range(1, 32) %}
+                                                <option value="{{ '%02d' % i }}">{{ i }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                        <div class="relative">
+                                            <select name="month" required
+                                                class="w-full border border-gray-300 rounded px-1 py-2 text-sm focus:border-red-500 focus:ring-1 focus:ring-red-500 outline-none bg-white">
+                                                <option value="" disabled>Month</option>
+                                                <option value="05" selected>May</option>
+                                                {% set months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug',
+                                                'Sep', 'Oct', 'Nov', 'Dec'] %}
+                                                {% for m in months %}
+                                                <option value="{{ '%02d' % loop.index }}">{{ m }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                        <div class="relative">
+                                            <select name="year" required
+                                                class="w-full border border-gray-300 rounded px-1 py-2 text-sm focus:border-red-500 focus:ring-1 focus:ring-red-500 outline-none bg-white">
+                                                <option value="" disabled>Year</option>
+                                                <option value="1998" selected>1998</option>
+                                                {% for y in range(1950, 2031) %}
+                                                <option value="{{ y }}">{{ y }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Time Split -->
+                                <div>
+                                    <label class="block text-xs font-bold text-gray-600 mb-1 uppercase">{{ texts['time']
+                                        }}</label>
+                                    <div class="grid grid-cols-3 gap-2">
+                                        <div class="relative">
+                                            <select name="hour" required
+                                                class="w-full border border-gray-300 rounded px-1 py-2 text-sm focus:border-red-500 focus:ring-1 focus:ring-red-500 outline-none bg-white">
+                                                <option value="" disabled>Hr</option>
+                                                <option value="02" selected>02</option>
+                                                {% for i in range(1, 13) %}
+                                                <option value="{{ '%02d' % i }}">{{ i }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                        <div class="relative">
+                                            <select name="minute" required
+                                                class="w-full border border-gray-300 rounded px-1 py-2 text-sm focus:border-red-500 focus:ring-1 focus:ring-red-500 outline-none bg-white">
+                                                <option value="" disabled>Min</option>
+                                                <option value="30" selected>30</option>
+                                                {% for i in range(0, 60) %}
+                                                <option value="{{ '%02d' % i }}">{{ '%02d' % i }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                        <div class="relative">
+                                            <select name="ampm" required
+                                                class="w-full border border-gray-300 rounded px-1 py-2 text-sm focus:border-red-500 focus:ring-1 focus:ring-red-500 outline-none bg-white">
+                                                <option value="AM">AM</option>
+                                                <option value="PM" selected>PM</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Birth Place -->
+                            <div>
+                                <label class="block text-xs font-bold text-gray-600 mb-1 uppercase">{{ texts['place']
+                                    }}</label>
+                                <input type="text" name="city" required value="NEW DELHI"
+                                    class="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:border-red-500 focus:ring-1 focus:ring-red-500 outline-none bg-white transition-all shadow-sm uppercase">
+                            </div>
+
+                            <!-- Links -->
+                            <div class="text-right">
+                                <a href="#" class="text-red-500 text-xs font-medium hover:underline tracking-tight">[
+                                    Advanced options ]</a>
+                            </div>
+
+                            <!-- Buttons -->
+                            <div class="flex gap-4 pt-4 border-t border-gray-200 mt-2">
+                                <button type="reset"
+                                    class="w-1/3 mp-btn-clear py-2.5 px-4 rounded font-bold text-sm uppercase hover:bg-gray-50 transition border-gray-300 text-gray-600 shadow-sm">
+                                    {{ texts['clear'] }}
+                                </button>
+                                <button type="submit"
+                                    class="w-2/3 mp-btn-red py-2.5 px-4 rounded font-bold text-sm uppercase hover:bg-red-800 transition shadow-md flex items-center justify-center gap-2">
+                                    <span>{{ texts['get_kundli'] }}</span>
+                                    <span>➜</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT: Banner / Ad -->
+            <div class="hidden lg:block lg:col-span-1">
+                <div
+                    class="bg-gray-800 rounded-lg overflow-hidden h-[500px] flex items-center justify-center relative shadow-md group">
+                    <img src="https://placehold.co/300x500/222/FFF?text=Astrology+Services"
+                        class="absolute w-full h-full object-cover opacity-60 transition duration-700 group-hover:scale-105">
+                    <div class="absolute bottom-16 text-center w-full px-4">
+                        <h3 class="text-white font-bold text-xl mb-2 drop-shadow-lg">Have Questions?</h3>
+                        <p class="text-gray-200 text-sm mb-4 drop-shadow-md">Get instant answers from top experts.</p>
+                        <div
+                            class="bg-yellow-400 text-black font-bold py-3 px-6 rounded-full inline-block mb-2 shadow-xl cursor-pointer hover:bg-yellow-300 transform hover:-translate-y-1 transition">
+                            Chat Now @ ₹5
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Footers and Astrologers... -->
+        <!-- Just pasting the rest for brevity since I am overwriting the file -->
+        <div class="mt-16">
+            <!-- Astrologer Grid (retained) -->
+            <h2 class="text-center text-xl font-bold text-gray-800 mb-8 border-b pb-4">Speak to Verified Astrologers
+            </h2>
+            <div class="grid md:grid-cols-3 gap-6">
+                <!-- ... Astrologers are static visuals ... -->
+                <div
+                    class="border border-gray-200 rounded-lg p-4 flex gap-4 bg-white shadow-sm hover:shadow-lg transition cursor-pointer group">
+                    <div class="relative"><img src="https://placehold.co/80?text=S"
+                            class="w-16 h-16 rounded-full object-cover border-2 border-green-500 p-0.5">
+                        <div
+                            class="absolute -bottom-2 right-0 bg-green-500 text-white text-[10px] px-1 rounded shadow-sm">
+                            Online</div>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-gray-800 group-hover:text-red-500 transition">Saanjay</h4>
+                        <p class="text-xs text-red-500 font-medium">Vedic Astrology</p><button
+                            class="mt-2 border border-green-500 text-green-600 text-xs font-bold px-4 py-1 rounded-full hover:bg-green-500 hover:text-white transition">Chat
+                            Now</button>
+                    </div>
+                </div>
+                <div
+                    class="border border-gray-200 rounded-lg p-4 flex gap-4 bg-white shadow-sm hover:shadow-lg transition cursor-pointer group">
+                    <div class="relative"><img src="https://placehold.co/80?text=T"
+                            class="w-16 h-16 rounded-full object-cover border-2 border-green-500 p-0.5">
+                        <div
+                            class="absolute -bottom-2 right-0 bg-green-500 text-white text-[10px] px-1 rounded shadow-sm">
+                            Online</div>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-gray-800 group-hover:text-red-500 transition">Tulsi</h4>
+                        <p class="text-xs text-red-500 font-medium">Tarot Reading</p><button
+                            class="mt-2 border border-green-500 text-green-600 text-xs font-bold px-4 py-1 rounded-full hover:bg-green-500 hover:text-white transition">Chat
+                            Now</button>
+                    </div>
+                </div>
+                <div
+                    class="border border-gray-200 rounded-lg p-4 flex gap-4 bg-white shadow-sm hover:shadow-lg transition cursor-pointer group">
+                    <div class="relative"><img src="https://placehold.co/80?text=V"
+                            class="w-16 h-16 rounded-full object-cover border-2 border-green-500 p-0.5">
+                        <div
+                            class="absolute -bottom-2 right-0 bg-green-500 text-white text-[10px] px-1 rounded shadow-sm">
+                            Online</div>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-gray-800 group-hover:text-red-500 transition">Vaibhavi</h4>
+                        <p class="text-xs text-red-500 font-medium">Numerology</p><button
+                            class="mt-2 border border-green-500 text-green-600 text-xs font-bold px-4 py-1 rounded-full hover:bg-green-500 hover:text-white transition">Chat
+                            Now</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <footer class="bg-gray-800 text-white py-8 mt-16 text-center text-sm">
+        <div class="max-w-7xl mx-auto px-4">
+            <p class="mb-2">&copy; {{ texts['footer_copy'] }}</p>
+            <div class="flex justify-center gap-4 text-gray-400 text-xs">
+                <a href="#" class="hover:text-white">Privacy Policy</a>
+                <a href="#" class="hover:text-white">Terms of Use</a>
+                <a href="#" class="hover:text-white">Contact Us</a>
+                <a href="#" class="hover:text-white">About Us</a>
+            </div>
+        </div>
+    </footer>
+</body>
+
+</html>
